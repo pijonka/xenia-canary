@@ -28,7 +28,7 @@ uint32_t GetQueryFileInfoMinimumLength(uint32_t info_class) {
     case XFilePositionInformation:
       return sizeof(X_FILE_POSITION_INFORMATION);
     case XFileXctdCompressionInformation:
-      return sizeof(X_FILE_XCTD_COMPRESSION_INFORMATION);
+      return 2 * sizeof(uint32_t);  // 8 bytes
     case XFileNetworkOpenInformation:
       return sizeof(X_FILE_NETWORK_OPEN_INFORMATION);
     // TODO(gibbed): structures to get the size of.
@@ -103,14 +103,14 @@ dword_result_t NtQueryInformationFile_entry(
       break;
     }
     case XFileXctdCompressionInformation: {
-      XELOGE(
-          "NtQueryInformationFile(XFileXctdCompressionInformation) "
-          "unimplemented");
-      // Files that are XCTD compressed begin with the magic 0x0FF512ED but we
-      // shouldn't detect this that way. There's probably a flag somewhere
-      // (attributes?) that defines if it's compressed or not.
-      status = X_STATUS_INVALID_PARAMETER;
-      out_length = 0;
+      XELOGW("XfileXctdCompressionInformation stub just ran");
+      auto info = info_ptr.as<uint32_t*>();
+      info[0] = 0; // Compression type format flag = 0 (none)
+      info[1] = 0; // Compression chunk size = 0
+      
+      out_length = 2 * sizeof(uint32_t); // 8 bytes total payload
+      status = X_STATUS_SUCCESS;
+      
       break;
     };
     case XFileNetworkOpenInformation: {

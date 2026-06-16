@@ -108,6 +108,19 @@ X_RESULT XInputInputDriver::GetCapabilities(uint32_t user_index, uint32_t flags,
   if (skipper) {
     return skipper;
   }
+
+  // Check if the game is looking for a microphone device
+  if (flags & 0x00000020) { // X_INPUT_FLAG_MIC
+    // zero out the target struct memory safely
+    std::memset(out_caps, 0, sizeof(X_INPUT_CAPABILITIES));
+
+    // Populate the capabilities with expected Xbox 360 Microphone values
+    out_caps->type = 0x01;     // XINPUT_DEVTYPE_GAMEPAD (The subsystem routes via controller channels)
+    out_caps->sub_type = 0x0E;  // XINPUT_DEVSUBTYPE_DRUM_XBOX_microphone / Dedicated Mic ID
+    out_caps->flags = 0x04;  // XINPUT_CAPS_VOICE_SUPPORTED flag
+
+    return 0;
+  }
   XINPUT_CAPABILITIES native_caps;
   auto xigc = (decltype(&XInputGetCapabilities))XInputGetCapabilities_;
   DWORD result =
